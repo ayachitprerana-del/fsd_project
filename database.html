@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="style.css"><title>MediSense | Database</title></head><body>
+<header id="top"><nav>
+<span class="logo">MediSense</span>
+<a href="index.html">Home</a><a href="database.html" class="active">Database</a><a href="analysis.html">Analysis</a><a href="team.html">Team</a>
+<span>Page colour:
+<button onclick="changeColor('#fff7f0')" style="background-color:#fff7f0">Cream</button>
+<button onclick="changeColor('#e9f7f0')" style="background-color:#e9f7f0">Mint</button>
+<button onclick="changeColor('#eaf4fc')" style="background-color:#eaf4fc">Sky</button>
+<button onclick="changeColor('#fdeaf1')" style="background-color:#fdeaf1">Pink</button></span>
+</nav></header>
+<main>
+<section>
+<h1>Database</h1>
+<p>The raw CSV files were normalised into five MySQL tables (3NF and BCNF). Database name: <em>medisense</em>.</p>
+<p><a href="#er">ER diagram</a> | <a href="#schema">Schema</a> | <a href="#sample">Sample data</a> | <a href="#hospitals">Hospital table</a> | <a href="#queries">Queries</a></p>
+</section>
+<section id="er">
+<h2>ER diagram</h2>
+<figure>
+<img src="images/er_diagram.png" alt="ER diagram in Chen notation: DISEASE has SYMPTOM (many to many), HOSPITAL_TYPE classified as HOSPITAL (one to many)">
+<figcaption>DISEASE and SYMPTOM are many-to-many, so a bridge table DISEASE_SYMPTOM is used. One HOSPITAL_TYPE has many HOSPITAL rows.</figcaption>
+</figure>
+</section>
+<section id="schema">
+<h2>Relational schema</h2>
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">Table</th><th scope="col">Columns</th><th scope="col">Primary key</th><th scope="col">Foreign key</th><th scope="col">Rows</th></tr></thead>
+<tbody>
+<tr><td>disease</td><td>disease_id, disease_name</td><td>disease_id</td><td>-</td><td>649</td></tr>
+<tr><td>symptom</td><td>symptom_id, symptom_name</td><td>symptom_id</td><td>-</td><td>505</td></tr>
+<tr><td>disease_symptom</td><td>disease_id, symptom_id</td><td>(disease_id, symptom_id)</td><td>disease_id, symptom_id</td><td>1476</td></tr>
+<tr><td>hospital_type</td><td>type_id, type_name</td><td>type_id</td><td>-</td><td>20</td></tr>
+<tr><td>hospital</td><td>hospital_id, name, address, latitude, longitude, phone, rating, specialisation, working_hours, type_id</td><td>hospital_id</td><td>type_id</td><td>63</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="sample">
+<h2>Sample data</h2>
+<p class="note">First five rows of each small table.</p>
+<div class="cards">
+<div class="card"><h3>disease</h3><table><thead><tr><th scope="col">disease_id</th><th scope="col">disease_name</th></tr></thead><tbody><tr><td>1</td><td>Malaria</td></tr>
+<tr><td>2</td><td>Dengue</td></tr>
+<tr><td>3</td><td>Typhoid</td></tr>
+<tr><td>4</td><td>Tuberculosis</td></tr>
+<tr><td>5</td><td>Bronchitis</td></tr>
+</tbody></table></div>
+<div class="card"><h3>symptom</h3><table><thead><tr><th scope="col">symptom_id</th><th scope="col">symptom_name</th></tr></thead><tbody><tr><td>1</td><td>fever</td></tr>
+<tr><td>2</td><td>jaundice</td></tr>
+<tr><td>3</td><td>fever that comes and goes</td></tr>
+<tr><td>4</td><td>joint pain</td></tr>
+<tr><td>5</td><td>persistent cough</td></tr>
+</tbody></table></div>
+<div class="card"><h3>disease_symptom</h3><table><thead><tr><th scope="col">disease_id</th><th scope="col">symptom_id</th></tr></thead><tbody><tr><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>2</td></tr>
+<tr><td>1</td><td>3</td></tr>
+<tr><td>2</td><td>1</td></tr>
+<tr><td>2</td><td>4</td></tr>
+</tbody></table></div>
+<div class="card"><h3>hospital_type</h3><table><thead><tr><th scope="col">type_id</th><th scope="col">type_name</th></tr></thead><tbody><tr><td>1</td><td>Dental Clinic</td></tr>
+<tr><td>2</td><td>Speciality Clinic</td></tr>
+<tr><td>3</td><td>Maternity Hospital</td></tr>
+<tr><td>4</td><td>Ayurvedic Clinic</td></tr>
+<tr><td>5</td><td>Eye Hospital</td></tr>
+</tbody></table></div>
+</div>
+</section>
+<section id="hospitals">
+<h2>Hospital table</h2>
+<fieldset>
+<legend>Search hospitals</legend>
+<label for="search">Type a name, type or specialisation: </label>
+<input type="search" id="search" onkeyup="searchHospital()">
+</fieldset>
+<div class="scroll tall">
+<table>
+<thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Specialisation</th><th scope="col">Rating</th><th scope="col">Phone</th></tr></thead>
+<tbody id="hospBody"><tr><td>Dr. Shivgunde&#x27;s Dental Clinic</td><td>Dental Clinic</td><td>Dentistry / Braces / Root Canal / Extractions</td><td>5.0</td><td>+91 91727 10499</td></tr>
+<tr><td>Balaji Dental Clinic</td><td>Dental Clinic</td><td>Dentistry / Dental Implants / Root Canal / Orthodontics</td><td>5.0</td><td>+91 80878 01649</td></tr>
+<tr><td>Kshirsagar Speciality Clinic</td><td>Speciality Clinic</td><td>Internal Medicine / Diabetes / Thyroid / Spine</td><td>5.0</td><td>+91 86054 59707</td></tr>
+<tr><td>Dr. Sachin&#x27;s Dental Clinic</td><td>Dental Clinic</td><td>Dentistry / Root Canal / Scaling / Polishing</td><td>5.0</td><td>Not available</td></tr>
+<tr><td>Hawaldar&#x27;s Anantan Neuro &amp; Maternity Hospital</td><td>Maternity Hospital</td><td>Gynaecology / Maternity / Neurology / Obstetrics</td><td>5.0</td><td>Not available</td></tr>
+<tr><td>Dond Speciality Dental Clinic</td><td>Dental Clinic</td><td>Dentistry / Root Canal / Implants / General Medicine</td><td>5.0</td><td>+91 96042 61565</td></tr>
+<tr><td>SHWAS Chest Clinic  Dr. Suyash Patil</td><td>Speciality Clinic</td><td>Pulmonology / Chest &amp; Respiratory Medicine</td><td>5.0</td><td>+91 75889 95591</td></tr>
+<tr><td>SHIFA Nisargopachar Kendra (Ayurvedic)</td><td>Ayurvedic Clinic</td><td>Ayurveda / Piles / Kidney Stone / Naturopathy</td><td>5.0</td><td>+91 94056 07828</td></tr>
+<tr><td>Ramkrishna Eye Hospital</td><td>Eye Hospital</td><td>Ophthalmology / Cataract Surgery / Retina / LASIK</td><td>5.0</td><td>+91 88880 50871</td></tr>
+<tr><td>Dr. Neha&#x27;s Maternity Hospital</td><td>Maternity Hospital</td><td>Gynaecology / Maternity / Obstetrics</td><td>5.0</td><td>+91 75583 00637</td></tr>
+<tr><td>Birajdar ENT Clinic</td><td>ENT Clinic</td><td>ENT (Ear, Nose &amp; Throat)</td><td>5.0</td><td>+91 96652 62162</td></tr>
+<tr><td>CNS Hospital</td><td>General Hospital</td><td>Neurology / Neurosurgery / Multispeciality</td><td>4.9</td><td>+91 88068 86699</td></tr>
+<tr><td>Dr. Sachin Kulkarni Orthopaedic Center</td><td>Orthopaedic Hospital</td><td>Orthopaedics / Fracture / Joint Replacement / Sports Injuries</td><td>4.9</td><td>+91 94220 70878</td></tr>
+<tr><td>Dr. Karpe&#x27;s Centre For Dentistry</td><td>Dental Clinic</td><td>Dentistry / Dental Implants / Root Canal / Orthodontics</td><td>4.9</td><td>+91 94055 49094</td></tr>
+<tr><td>Vardan Mother &amp; Child Care Hospital</td><td>Maternity &amp; Child Hospital</td><td>Gynaecology / Paediatrics / Maternity / Child Care</td><td>4.9</td><td>+91 79770 49743</td></tr>
+<tr><td>Waghchavre Orthopaedic &amp; Cosmetology Hospital</td><td>Orthopaedic Hospital</td><td>Orthopaedics / Knee Surgery / Cosmetology</td><td>4.9</td><td>+91 96731 14309</td></tr>
+<tr><td>Nirmal Anorectal &amp; Multispeciality Hospital</td><td>Multispeciality Hospital</td><td>Anorectal Surgery / General Surgery / Multispeciality</td><td>4.9</td><td>+91 98221 87123</td></tr>
+<tr><td>Shree Eye Hospital</td><td>Eye Hospital</td><td>Ophthalmology / Cataract Surgery / Retina / Eye Care</td><td>4.9</td><td>+91 217 232 4321</td></tr>
+<tr><td>Dr. Kole&#x27;s Dental Clinic</td><td>Dental Clinic</td><td>Dentistry / Cosmetic Dentistry / Implants / Root Canal</td><td>4.9</td><td>+91 92096 96561</td></tr>
+<tr><td>Diagnopein Solapur</td><td>Diagnostic Centre</td><td>Pathology / Radiology / Diagnostics</td><td>4.9</td><td>Not available</td></tr>
+<tr><td>Lonikar Hospital</td><td>Orthopaedic Hospital</td><td>Orthopaedics / Fracture / Joint Surgery / Physiotherapy</td><td>4.9</td><td>+91 98513 29898</td></tr>
+<tr><td>Patwardhan Clinic (Dr. Nitish  Gastroenterology)</td><td>Speciality Clinic</td><td>Gastroenterology</td><td>4.9</td><td>Not available</td></tr>
+<tr><td>Suyog Clinic and Cosmo Laser Center</td><td>Skin Clinic</td><td>Dermatology / Hair &amp; Skin Treatment / Laser / PRP</td><td>4.9</td><td>+91 8983977200</td></tr>
+<tr><td>Dr. Ukarande&#x27;s Elite Cosmo Clinic &amp; Plastic Surgery</td><td>Speciality Clinic</td><td>Plastic Surgery / Dermatology / Hair Transplant / Hernia Surgery</td><td>4.8</td><td>+91 97674 83781</td></tr>
+<tr><td>Akshara Hospital</td><td>Multispeciality Hospital</td><td>General Medicine / Surgery / ICU / Multispeciality</td><td>4.8</td><td>+91 92847 31377</td></tr>
+<tr><td>Krishna Mai Nursing Home</td><td>Nursing Home</td><td>Maternity / Gynaecology / Obstetrics</td><td>4.8</td><td>Not available</td></tr>
+<tr><td>Kamal Medicare Cancer &amp; Super-Speciality Hospital</td><td>Cancer Hospital</td><td>Oncology / Chemotherapy / Cancer Surgery / Laparoscopy</td><td>4.8</td><td>+91 93715 24365</td></tr>
+<tr><td>Glow Clinic</td><td>Skin Clinic</td><td>Dermatology / Skin Care / Aesthetic Procedures</td><td>4.8</td><td>+91 94235 91978</td></tr>
+<tr><td>Omkar Nursing Home &amp; SIMS Fertility Centre</td><td>Nursing Home</td><td>Gynaecology / Fertility / Obstetrics</td><td>4.8</td><td>+91 96654 81663</td></tr>
+<tr><td>Apex Superspeciality Hospital</td><td>Superspeciality Hospital</td><td>Cardiology / Gynaecology / General Medicine / Multispeciality</td><td>4.7</td><td>+91 217 260 0603</td></tr>
+<tr><td>Yashodhara Super Speciality Hospital (Unit 2)</td><td>Superspeciality Hospital</td><td>Nephrology / Orthopaedics / Cardiology / Surgery / ICU</td><td>4.7</td><td>+91 217 232 3002</td></tr>
+<tr><td>Prism Medical Diagnostics</td><td>Diagnostic Centre</td><td>Radiology / CT Scan / Sonography / Diagnostics</td><td>4.7</td><td>+91 95894 50909</td></tr>
+<tr><td>Iyer Orthopaedic Centre</td><td>Orthopaedic Centre</td><td>Orthopaedics / Fracture / Spine / Physiotherapy</td><td>4.7</td><td>+91 217 231 7597</td></tr>
+<tr><td>Mangalya Nursing Home &amp; Atharva Fertility Center</td><td>Nursing Home</td><td>Gynaecology / Obstetrics / Fertility / IVF</td><td>4.7</td><td>Not available</td></tr>
+<tr><td>Adarsh Eye &amp; Orthopaedic Hospital</td><td>Eye &amp; Orthopaedic Hospital</td><td>Ophthalmology / Orthopaedics / Eye &amp; Bone Care</td><td>4.7</td><td>+91 98508 31614</td></tr>
+<tr><td>Deshpande Dental Care &amp; Implant Centre</td><td>Dental Clinic</td><td>Dentistry / Dental Implants / Root Canal / Cosmetic Dentistry</td><td>4.7</td><td>+91 95525 27811</td></tr>
+<tr><td>Life Line Hospital &amp; Research Center</td><td>Multispeciality Hospital</td><td>Chelation Therapy / Ozone Therapy / Multispeciality</td><td>4.7</td><td>+91 217 260 5694</td></tr>
+<tr><td>Valvekar Eye Hospital</td><td>Eye Hospital</td><td>Ophthalmology / Eye Care / Eye Surgery</td><td>4.7</td><td>+91 217 231 1812</td></tr>
+<tr><td>Raghoji Kidney &amp; Multi-Specialty Hospital</td><td>Multispeciality Hospital</td><td>Nephrology / Urology / Orthopaedics / General Surgery</td><td>4.6</td><td>+91 217 260 2700</td></tr>
+<tr><td>Yashodhara Super Speciality Hospital (Unit 1)</td><td>Superspeciality Hospital</td><td>Neurology / Orthopaedics / Cardiology / ICU / Multispeciality</td><td>4.6</td><td>+91 88888 98734</td></tr>
+<tr><td>Pradhan Eye Hospital &amp; Lasik Laser Centre</td><td>Eye Hospital</td><td>Ophthalmology / LASIK / Cataract / C3R Eye Surgery</td><td>4.6</td><td>+91 98810 04304</td></tr>
+<tr><td>S.N. Nadaf Dental Hospital</td><td>Dental Hospital</td><td>Dentistry / Implants / Root Canal / Orthodontics</td><td>4.6</td><td>+91 217 233 2888</td></tr>
+<tr><td>Kokilaben Hospital Cancer Centre</td><td>Cancer Hospital</td><td>Oncology / Radiation / Chemotherapy / Cancer Care</td><td>4.6</td><td>+91 82759 70619</td></tr>
+<tr><td>Chaturthi Super Speciality Hospital</td><td>Superspeciality Hospital</td><td>General Medicine / Surgery / Multispeciality</td><td>4.6</td><td>Not available</td></tr>
+<tr><td>Chaudhari Bal Rugnalaya (Children&#x27;s Hospital)</td><td>Children&#x27;s Hospital</td><td>Paediatrics / Child Care / Neonatology</td><td>4.6</td><td>+91 98229 78746</td></tr>
+<tr><td>Valsangkar Hospital (SP Institute of Neuro Sciences)</td><td>Speciality Hospital</td><td>Neurosurgery / Cardiology / Spine Surgery / Physiotherapy</td><td>4.5</td><td>+91 217 238 2444</td></tr>
+<tr><td>Shobha Nursing Home Pvt. Ltd. &amp; Infertility Centre</td><td>Nursing Home</td><td>Gynaecology / Infertility / IVF / Obstetrics</td><td>4.5</td><td>+91 88477 45500</td></tr>
+<tr><td>Kotwal Nursing Home</td><td>Nursing Home</td><td>Gynaecology / Normal &amp; Caesarean Delivery / Obstetrics</td><td>4.5</td><td>+91 98819 80500</td></tr>
+<tr><td>Dantkale Fracture Accident &amp; Orthopaedic Hospital</td><td>Orthopaedic Hospital</td><td>Orthopaedics / Fractures / Accident Care</td><td>4.5</td><td>+91 217 234 1623</td></tr>
+<tr><td>Shri Siddheshwar Cancer Hospital &amp; Research Centre</td><td>Cancer Hospital</td><td>Oncology / Cancer Treatment / MJPJAY Empanelled</td><td>4.5</td><td>+91 94044 16585</td></tr>
+<tr><td>Noble Superspeciality Hospital &amp; Research Center</td><td>Superspeciality Hospital</td><td>Cardiology / Cardiac Surgery / General Medicine / Multispeciality</td><td>4.4</td><td>+91 96041 34399</td></tr>
+<tr><td>SPAN Hospital</td><td>Multispeciality Hospital</td><td>Paediatrics / General Medicine / ICU / Multispeciality</td><td>4.4</td><td>+91 217 231 3300</td></tr>
+<tr><td>City Hospital</td><td>General Hospital</td><td>General Medicine / Surgery / ICU / Plastic Surgery</td><td>4.4</td><td>+91 217 231 5155</td></tr>
+<tr><td>Pride ICU &amp; Multispeciality Hospital</td><td>Multispeciality Hospital</td><td>ICU / General Medicine / Critical Care / Multispeciality</td><td>4.3</td><td>+91 81499 28100</td></tr>
+<tr><td>Dr. Gade Children Hospital</td><td>Children&#x27;s Hospital</td><td>Paediatrics / Child Care</td><td>4.3</td><td>+91 217 234 3050</td></tr>
+<tr><td>Kothadia Nursing Home</td><td>Nursing Home</td><td>Orthopaedics / ACL Surgery / Physiotherapy</td><td>4.2</td><td>+91 96899 99700</td></tr>
+<tr><td>Solapur Cancer Center</td><td>Cancer Hospital</td><td>Oncology / Oncosurgery / Chemotherapy</td><td>4.2</td><td>+91 217 238 0380</td></tr>
+<tr><td>Dr. Jadhav&#x27;s Sanjivani Nursing Home</td><td>Nursing Home</td><td>Gynaecology / Caesarean / Obstetrics</td><td>4.2</td><td>Not available</td></tr>
+<tr><td>Dr. Shruti&#x27;s Skin Clinic</td><td>Skin Clinic</td><td>Dermatology / Hair &amp; Skin Treatment / Laser / PRP</td><td>4.2</td><td>+91 89838 87156</td></tr>
+<tr><td>Solapur Sanjeevani Multispeciality Hospital</td><td>Multispeciality Hospital</td><td>General Medicine / Surgery / Multispeciality</td><td>4.1</td><td>Not available</td></tr>
+<tr><td>Dr.Chidgupkar Hospital Pvt Ltd</td><td>Multispeciality Hospital</td><td>Gynaecologist &amp; Obstetrician | Orthopaedic | Multispeciality</td><td>4.0</td><td>+91 2172326841</td></tr>
+<tr><td>Suyash Nursing Home</td><td>Nursing Home</td><td>Gynaecology / High-Risk Pregnancy / Obstetrics</td><td>3.9</td><td>+91 217 260 1253</td></tr>
+<tr><td>Ashwini Sahakari Rugnalaya</td><td>Multispeciality Hospital</td><td>Cardiology / Pediatrics / Orthopedics/ Neurology / Neurosurgery</td><td>3.6</td><td>0217-2453145/146</td></tr>
+</tbody>
+<tfoot><tr><td colspan="5">Total: 63 healthcare facilities</td></tr></tfoot>
+</table>
+</div>
+</section>
+<section id="queries">
+<h2>SQL queries and outputs</h2>
+<div class="cards">
+<article class="card wide"><h3>Q1: Row count of every table</h3><p>UNION ALL joins five counts into one result.</p>
+<pre>SELECT 'disease' AS table_name, COUNT(*) AS total FROM disease
+UNION ALL SELECT 'symptom', COUNT(*) FROM symptom
+UNION ALL SELECT 'disease_symptom', COUNT(*) FROM disease_symptom
+UNION ALL SELECT 'hospital_type', COUNT(*) FROM hospital_type
+UNION ALL SELECT 'hospital', COUNT(*) FROM hospital;</pre>
+<button onclick="toggleOutput('o1')">Show / Hide output</button>
+<figure class="output" id="o1"><img src="images/q1.png" alt="Output of Q1: 649 diseases, 505 symptoms, 1476 pairs, 20 types, 63 hospitals"></figure></article>
+<article class="card wide"><h3>Q2: WHERE and ORDER BY</h3><p>Hospitals rated 4.9 or higher, best first.</p>
+<pre>SELECT name, rating FROM hospital
+WHERE rating &gt;= 4.9
+ORDER BY rating DESC, name;</pre>
+<button onclick="toggleOutput('o2')">Show / Hide output</button>
+<figure class="output" id="o2"><img src="images/q2.png" alt="Output of Q2: hospitals with rating 4.9 or higher"></figure></article>
+<article class="card wide"><h3>Q3: JOIN</h3><p>Top 10 hospitals with their type name.</p>
+<pre>SELECT h.name, t.type_name, h.rating
+FROM hospital h
+JOIN hospital_type t ON h.type_id = t.type_id
+ORDER BY h.rating DESC LIMIT 10;</pre>
+<button onclick="toggleOutput('o3')">Show / Hide output</button>
+<figure class="output" id="o3"><img src="images/q3.png" alt="Output of Q3: top 10 hospitals with type name"></figure></article>
+<article class="card wide"><h3>Q4: GROUP BY, COUNT, AVG</h3><p>Number of facilities and average rating for each type.</p>
+<pre>SELECT t.type_name, COUNT(*) AS total,
+       ROUND(AVG(h.rating), 2) AS avg_rating
+FROM hospital h
+JOIN hospital_type t ON h.type_id = t.type_id
+GROUP BY t.type_name ORDER BY total DESC;</pre>
+<button onclick="toggleOutput('o4')">Show / Hide output</button>
+<figure class="output" id="o4"><img src="images/q4.png" alt="Output of Q4: number of facilities and average rating per type"></figure></article>
+<article class="card wide"><h3>Q5: FOREIGN KEY test</h3><p>type_id 999 does not exist, so the insert fails.</p>
+<pre>INSERT INTO hospital (hospital_id, name, address, latitude, longitude,
+  rating, specialisation, working_hours, type_id)
+VALUES (100, 'Test', 'Test', 17.6, 75.9, 4.5, 'x', 'x', 999);</pre>
+<button onclick="toggleOutput('o5')">Show / Hide output</button>
+<figure class="output" id="o5"><img src="images/q5.png" alt="Error 1452: foreign key constraint fails"></figure></article>
+<article class="card wide"><h3>Q6: UNIQUE test</h3><p>Anxiety already exists, so a duplicate fails.</p>
+<pre>INSERT INTO disease (disease_id, disease_name)
+VALUES (1000, 'Anxiety');</pre>
+<button onclick="toggleOutput('o6')">Show / Hide output</button>
+<figure class="output" id="o6"><img src="images/q6.png" alt="Error 1062: duplicate entry Anxiety"></figure></article>
+<article class="card wide"><h3>Q7: NOT NULL test</h3><p>symptom_name is required, so this insert fails.</p>
+<pre>INSERT INTO symptom (symptom_id) VALUES (1000);</pre>
+<button onclick="toggleOutput('o7')">Show / Hide output</button>
+<figure class="output" id="o7"><img src="images/q7.png" alt="Error 1364: symptom_name has no default value"></figure></article>
+<article class="card wide"><h3>Q8: DEFAULT values</h3><p>phone and rating get their defaults; ROLLBACK keeps the data unchanged.</p>
+<pre>START TRANSACTION;
+INSERT INTO hospital (hospital_id, name, address, latitude,
+  longitude, specialisation, working_hours, type_id)
+VALUES (100, 'Test Clinic', 'Test Address', 17.6, 75.9, 'General', 'Mon-Sat', 1);
+SELECT hospital_id, name, phone, rating FROM hospital WHERE hospital_id = 100;
+ROLLBACK;</pre>
+<button onclick="toggleOutput('o8')">Show / Hide output</button>
+<figure class="output" id="o8"><img src="images/q8.png" alt="Output of Q8: default phone Not available and rating 0.0, then rollback"></figure></article>
+</div>
+</section>
+</main>
+<footer><p>MediSense | FSD I Integrated Project (FSD + DBMS + EDA) | MIT Vishwaprayag University, Solapur</p></footer><script src="script.js"></script></body></html>

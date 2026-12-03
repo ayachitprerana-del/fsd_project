@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="style.css"><title>MediSense | Analysis</title></head><body>
+<header id="top"><nav>
+<span class="logo">MediSense</span>
+<a href="index.html">Home</a><a href="database.html">Database</a><a href="analysis.html" class="active">Analysis</a><a href="team.html">Team</a>
+<span>Page colour:
+<button onclick="changeColor('#fff7f0')" style="background-color:#fff7f0">Cream</button>
+<button onclick="changeColor('#e9f7f0')" style="background-color:#e9f7f0">Mint</button>
+<button onclick="changeColor('#eaf4fc')" style="background-color:#eaf4fc">Sky</button>
+<button onclick="changeColor('#fdeaf1')" style="background-color:#fdeaf1">Pink</button></span>
+</nav></header>
+<main>
+<section>
+<h1>Analysis</h1>
+<p>Exploratory data analysis done in Google Colab with Pandas, NumPy, Matplotlib and Seaborn.</p>
+</section>
+<section>
+<h2>Dataset description</h2>
+<div class="cards">
+<article class="card mint"><h3>Symptoms.csv</h3>
+<dl><dt>Source:</dt><dd>Kaggle</dd><dt>Rows:</dt><dd>649 diseases</dd><dt>Columns:</dt><dd>2 (Disease, Symptoms)</dd></dl></article>
+<article class="card peach"><h3>Hospitals.csv</h3>
+<dl><dt>Source:</dt><dd> Primary dataset</dd><dt>Rows:</dt><dd>63 facilities</dd><dt>Columns:</dt><dd>10 (Name, Address, Latitude, Longitude, Phone, Rating, Type, Specialisation, Working Hours, Google Maps)</dd></dl></article>
+</div>
+<p class="note"><strong>Cleaning:</strong> 9 missing phone numbers filled with "Not available", one type name with wrong capital letters fixed, a corrupted dash in working hours replaced, and the Google Maps column dropped because it held no link. Counts here come from the raw CSV; the database stores each disease-symptom pair once, so a few numbers differ slightly (for example Diabetes 22 here, 21 in SQL).</p>
+</section>
+<section id="charts">
+<h2>Charts and insights</h2>
+<div class="cards">
+<figure class="card wide"><img src="images/chart1.png" alt="Bar chart of the top 10 diseases by number of symptoms"><figcaption><strong>Chart 1.</strong> Anxiety has 36 symptoms, far more than Diabetes (22) and Depression (20).</figcaption></figure>
+<figure class="card wide"><img src="images/chart2.png" alt="Histogram of number of symptoms per disease"><figcaption><strong>Chart 2.</strong> The median is 1 symptom; 380 of 649 diseases have exactly one, so one symptom matches many diseases.</figcaption></figure>
+<figure class="card wide"><img src="images/chart3.png" alt="Bar chart of healthcare facilities by type"><figcaption><strong>Chart 3.</strong> Hospitals are 30 of 63 facilities. Dental has the best average rating (4.89), nursing homes the lowest (4.45).</figcaption></figure>
+<figure class="card wide"><img src="images/chart4.png" alt="Histogram of facility ratings"><figcaption><strong>Chart 4.</strong> Average rating is 4.66; 45 of 63 facilities are rated 4.6 or more and 11 have a perfect 5.0.</figcaption></figure>
+<figure class="card wide"><img src="images/chart5.png" alt="Scatter plot of facility locations by type"><figcaption><strong>Chart 5.</strong> Facilities are concentrated in central Solapur, and every type is spread across the same area.</figcaption></figure>
+</div>
+</section>
+<section>
+<h2>Key findings</h2>
+<ol>
+<li>Most diseases list very few symptoms, so MediSense should ask users for more than one symptom.</li>
+<li>No single symptom dominates the dataset; the most common ones appear in only a handful of diseases.</li>
+<li>Ratings are high overall, but there is no review count, so a 5.0 may rest on few reviews.</li>
+</ol>
+</section>
+</main>
+<footer><p>MediSense | FSD I Integrated Project (FSD + DBMS + EDA) | MIT Vishwaprayag University, Solapur</p></footer><script src="script.js"></script></body></html>
